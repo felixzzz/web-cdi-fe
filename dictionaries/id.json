@@ -256,7 +256,11 @@
         "other_company": "Alamat Perusahaan Lainnya:",
         "Submit": "Kirim",
         "submit_success_message": "Pesan Anda telah berhasil terkirim! Kami akan segera menghubungi Anda kembali.",
-        "submit_error_message": "Terjadi kesalahan. Silakan coba lagi nanti."
+        "submit_error_message": "Terjadi kesalahan. Silakan coba lagi nanti.",
+        "recaptcha_label": "Verifikasi",
+        "recaptcha_invalid": "Verifikasi reCAPTCHA gagal. Silakan coba lagi.",
+        "recaptcha_missing_key": "Site key reCAPTCHA belum dikonfigurasi.",
+        "too_many_requests": "Terlalu banyak percobaan. Silakan coba lagi dalam satu menit."
       },
       "PolicyPage": {
         "Policy": "Kebijakan",
@@ -321,7 +325,11 @@
     "other_company": "Alamat Perusahaan Lainnya:",
     "Submit": "Kirim",
     "submit_success_message": "Pesan Anda telah berhasil terkirim! Kami akan segera menghubungi Anda kembali.",
-    "submit_error_message": "Terjadi kesalahan. Silakan coba lagi nanti."
+    "submit_error_message": "Terjadi kesalahan. Silakan coba lagi nanti.",
+    "recaptcha_label": "Verifikasi",
+    "recaptcha_invalid": "Verifikasi reCAPTCHA gagal. Silakan coba lagi.",
+    "recaptcha_missing_key": "Site key reCAPTCHA belum dikonfigurasi.",
+    "too_many_requests": "Terlalu banyak percobaan. Silakan coba lagi dalam satu menit."
   },
   "Regulation": {
     "title_not_found": "Konten tidak tersedia."

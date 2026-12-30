@@ -27,9 +27,10 @@ import {
 } from "@/schemas/WhistleblowingSchema";
 import { useTranslations } from "next-intl";
 import { CompanyLocationResponse } from "@/types/global/footer";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ContactInfoCard } from "./ContactInfoCard";
+import { RecaptchaField } from "@/components/shared/RecaptchaField";
 import { GovernanceSection } from "@/types/Governances/Whistleblowing";
 import { Link } from "@/i18n/navigation";
 import { ChevronRight } from "lucide-react";
@@ -54,6 +55,7 @@ export function HeroForm({
     "idle" | "success" | "error"
   >("idle");
   const [submitMessage, setSubmitMessage] = useState("");
+  const [recaptchaResetKey, setRecaptchaResetKey] = useState(0);
 
   const form = useForm<WhistleblowingFormValues>({
     resolver: zodResolver(WhistleblowingSchema),
@@ -64,10 +66,19 @@ export function HeroForm({
       country_id: "",
       topic_id: "",
       message: "",
+      recaptcha_token: "",
+      website: "",
     },
   });
 
   const { isValid, isSubmitting } = form.formState;
+
+  const handleRecaptchaChange = useCallback(
+    (token: string) => {
+      form.setValue("recaptcha_token", token, { shouldValidate: true });
+    },
+    [form]
+  );
 
   async function onSubmit(values: WhistleblowingFormValues) {
     setSubmitStatus("idle");
@@ -84,6 +95,27 @@ export function HeroForm({
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
+
+        if (response.status === 429) {
+          setRecaptchaResetKey((prev) => prev + 1);
+          throw new Error(
+            t("too_many_requests") ||
+              "Too many attempts. Please try again in a minute."
+          );
+        }
+
+        if (errorData.error_code === "INVALID_RECAPTCHA") {
+          const recaptchaMessage =
+            errorData.message ||
+            t("recaptcha_invalid") ||
+            "reCAPTCHA verification failed. Please try again.";
+          form.setError("recaptcha_token", { message: recaptchaMessage });
+          setRecaptchaResetKey((prev) => prev + 1);
+          throw new Error(recaptchaMessage);
+        }
+
+        setRecaptchaResetKey((prev) => prev + 1);
+
         throw new Error(
           errorData.message ||
             t("submit_error_message") ||
@@ -96,7 +128,17 @@ export function HeroForm({
         {}
       );
 
-      form.reset();
+      form.reset({
+        first_name: "",
+        last_name: "",
+        email: "",
+        country_id: "",
+        topic_id: "",
+        message: "",
+        recaptcha_token: "",
+        website: "",
+      });
+      setRecaptchaResetKey((prev) => prev + 1);
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Please try again later.",
@@ -303,6 +345,34 @@ export function HeroForm({
                       </FormControl>
                       <FormMessage />
                     </FormItem>
+                  )}
+                />
+
+                {/* Honeypot field — hidden from humans */}
+                <div
+                  aria-hidden="true"
+                  className="absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
+                >
+                  <label htmlFor="whistleblowing-website">Website</label>
+                  <input
+                    id="whistleblowing-website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    {...form.register("website")}
+                  />
+                </div>
+
+                <FormField
+                  control={form.control}
+                  name="recaptcha_token"
+                  render={() => (
+                    <RecaptchaField
+                      onChange={handleRecaptchaChange}
+                      resetKey={recaptchaResetKey}
+                      label={t("recaptcha_label")}
+                      missingKeyMessage={t("recaptcha_missing_key")}
+                    />
                   )}
                 />
 

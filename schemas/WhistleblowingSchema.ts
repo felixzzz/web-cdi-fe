@@ -11,6 +11,10 @@ export const WhistleblowingSchema = z.object({
     .string()
     .min(10, { message: "Please add your questions (at least 10 characters)" })
     .max(500, { message: "Questions cannot exceed 500 characters" }),
+  recaptcha_token: z
+    .string()
+    .min(1, { message: "Please complete the reCAPTCHA verification" }),
+  website: z.string().optional(),
 });
 
 export type WhistleblowingFormValues = z.infer<typeof WhistleblowingSchema>;
